@@ -896,11 +896,11 @@ function Audits({setenddate1, setdate1, getPending1, setsort1, getPatient1, hand
         staff,
         date,
         enddate,
-        filteredData.length,
-        getComplete.length,
-        pending.length,
-        awaiting.length,
-        debtors.length
+        filteredData?.length,
+        getComplete?.length,
+        pending?.length,
+        awaiting?.length,
+        debtors?.length
     ]);
 
     useEffect(() => {

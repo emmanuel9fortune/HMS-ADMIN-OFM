@@ -165,8 +165,6 @@ function AddStaff() {
         console.log(error)
       }
     } 
-
-    
   
   return (
     <div className='dashboard_container'>

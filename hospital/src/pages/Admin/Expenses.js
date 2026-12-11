@@ -26,12 +26,20 @@ function Expenses() {
 
     const [getexpens, setgetexpens] = useState([])
     const [getstaff, setgetstaff] = useState([])
+    const [isLoadingData, setIsLoadingData] = useState(false);
+    
 
     useEffect(()=>{
         const controller = new AbortController()
         const func=async()=>{
+            
+            setIsLoadingData(true);
+            
             try {
-                axios.post(`http://${cip || 'localhost' }:7700/expenses/getexpenses`,{unix: date, eunix: enddate, staff, signal: controller.signal}).then((res)=>{                                        
+                axios.post(`http://${cip || 'localhost' }:7700/expenses/getexpenses`,
+                    {unix: date, eunix: enddate, staff},
+                    {signal: controller.signal}
+                 ).then((res)=>{                                        
                     if(res.data.status === 'success'){
                         setgetexpens(res.data.expense)
                         setgetstaff(res.data.getStaffs)
@@ -40,6 +48,10 @@ function Expenses() {
                 })
             } catch (error) {
                 console.log(error);
+            } finally {
+                if (!controller.signal.aborted) {
+                    setIsLoadingData(false);
+                }
             }
         }
         func()

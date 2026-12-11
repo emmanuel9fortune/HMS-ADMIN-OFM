@@ -5,6 +5,7 @@ import axios from 'axios'
 import DrugsBar from './DrugBar'
 import { toast } from 'react-toastify'
 import { Link } from 'react-router-dom'
+import { downloadInventoryPDF } from './downloadInventoryPDF'
 
 function SearchDrugs() {
 
@@ -41,6 +42,7 @@ function SearchDrugs() {
     }
   
     const [utils, setutils] = useState([])
+    const [utilsDownloader, setutilsDownloader] = useState([])
     const [reload, setreload] = useState(0)
   
     useEffect(()=>{
@@ -49,6 +51,7 @@ function SearchDrugs() {
               await axios.post(`http://${cip || 'localhost'}:7700/getUtils`).then((res)=>{                
                   if(res.data.status === 'success'){
                       setutils(res.data.utils)
+                      setutilsDownloader(res.data.utilsDownloader)
                       setreload(0)
                   }
               })
@@ -233,6 +236,8 @@ function SearchDrugs() {
         return formatted
     }
 
+    
+
   return (
     <div className='dashboard_container'>
       <AdminBar/> 
@@ -242,6 +247,9 @@ function SearchDrugs() {
                   <FaSearch/>
                   <input value={getsearch} onChange={handleSearch} placeholder='Search' />
               </div>
+                <button onClick={() => downloadInventoryPDF(utilsDownloader)} className='dashboard_body_header_button' >
+                Download Inventory PDF
+                </button>
                 <Link to='/dispenseRecord' className='dashboard_body_header_button' > <FaUser/> Dispense Record</Link>
           </div>
 
