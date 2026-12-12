@@ -162,6 +162,7 @@ const patientStats = require('./server/admin/patientStats');
 const editcards = require('./server/admin/editcards');
 const getDispensing = require('./server/admin/getDispensing');
 const mainaudit = require('./server/admin/audit');
+const deleteReceipt = require('./server/admin/deleteReceipt');
 
 
 const doctordashboard = require('./server/doctor/dashboard');
@@ -483,6 +484,7 @@ async function createServer() {
     serverApp.use('/getDebtorsPatient', getDebtorsPatient);
     serverApp.use('/pendingBills', pendingBills);
     serverApp.use('/patientdiscount', patientdiscount);
+    serverApp.use('/deleteReceipt', deleteReceipt);
     
     serverApp.use('/staffLogin', staffLogin);
 
