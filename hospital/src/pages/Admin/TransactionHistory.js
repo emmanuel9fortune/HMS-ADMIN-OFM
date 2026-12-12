@@ -3,6 +3,7 @@ import axios from 'axios'
 import AdminBar from '../../components/AdminBar'
 import Audits from './Audits'   
 import Expenses from './Expenses'
+import { toast } from 'react-toastify'
 // import Audits from './newAudit'
 
 function TransactionHistory() {
@@ -13,6 +14,7 @@ function TransactionHistory() {
     const [date, setdate] = useState('')
     const [enddate, setenddate] = useState('')
     const [xdate, setxdate] = useState('')
+    const [reload, setreload] = useState(0)
 
     useEffect(()=>{
         const toady = new Date()
@@ -42,11 +44,13 @@ function TransactionHistory() {
                 })
             } catch (error) {
                 //console.log(error);
+            } finally{
+                setreload(0) 
             }
         }
         func()
         return ()=> controller.abort()
-    },[date, enddate, sort, cip])
+    },[date, enddate, sort, cip, reload])
 
     const handleDate = (e) => {
         const raw = e.target.value;
@@ -225,6 +229,20 @@ function TransactionHistory() {
         });
     };
 
+    const [conf, setconf] = useState(false)
+    const [confID, setconfID] = useState(false)
+
+    const handleDelete = async() => {
+        await axios.post(`http://${cip || 'localhost'}:7700/deleteReceipt`, {id: confID})
+        .then(res => {
+            if (res.data.status === 'success') {
+                toast.success("Receipt Deleted Successfully")
+                setconf(false)
+                setreload(1)
+            }
+        });
+    };
+
   
     const [count, setcount] = useState(0)
 
@@ -237,6 +255,20 @@ function TransactionHistory() {
               <button style={count !== 1 ? {padding:'15px 10px', borderRadius:'999px', border:'none', backgroundColor:'transparent'} : {padding:'15px 10px', borderRadius:'999px', border:'none', backgroundColor:'blue', color:'white', transition:'.2s'}} onClick={()=>setcount(1)}>AUDITS</button>
               <button style={count !== 2 ? {padding:'15px 10px', borderRadius:'999px', border:'none', backgroundColor:'transparent'} : {padding:'15px 10px', borderRadius:'999px', border:'none', backgroundColor:'blue', color:'white', transition:'.2s'}} onClick={()=>setcount(2)}>EXPENSES</button>
           </div>
+
+            {
+                conf &&
+                <div style={{width:'100%', position:'absolute', top:0, left:0, display:'flex', alignItems:'center', justifyContent:'center', height:'100vh', zIndex:9999 }}>
+                    <div style={{backgroundColor:'white', height:'230px', width:'350px', display:'flex', alignItems:'center', justifyContent:'center', flexDirection:'column', border:'1.3px solid grey', borderRadius:'10px'}}>
+                        <h3 style={{marginBottom:'30px'}}>Confirm Item Delete</h3>
+
+                        <div style={{width:'100%', display:'flex', alignItems:'center', justifyContent:'space-between', padding:'10px'}}>
+                            <div style={{border:'1px solid blue', padding:'10px', backgroundColor:'white', color:'blue', borderRadius:'5px', width:'48%', textAlign:'center', cursor:'pointer'}} >CANCEL</div>
+                            <div onClick={handleDelete} style={{padding:'10px', backgroundColor:'red', color:'white', borderRadius:'5px', width:'48%', textAlign:'center', cursor:'pointer'}}>DELETE</div>
+                        </div>
+                    </div>
+                </div>
+            }
 
           {
             count === 0 &&
@@ -413,6 +445,14 @@ function TransactionHistory() {
                                             <p style={{margin:'0 10px'}} >{timeString}, {`${day}-${month}-${year}`}</p>
                                         </div>
                                     }
+                                    {
+                                        item?.type !== 'lab' &&
+                                        item?.type !== 'scan' &&
+                                        <div style={{margin:'5px 0', border:'1.3px solid grey', display:'flex', alignItems:'center', padding:'5px'}} >
+                                            <div></div>
+                                            <div style={{padding:'10px', backgroundColor:'red', color:'white', cursor:'pointer'}} onClick={()=>[setconf(true), setconfID(item?._id)]}>DELETE</div>
+                                        </div>
+                                    }
                                 </div>
                             )                    
                         })
@@ -498,6 +538,11 @@ function TransactionHistory() {
                                         <p>Date : </p>
                                         <p style={{margin:'0 10px'}} >{timeString}, {`${day}-${month}-${year}`}</p>
                                     </div>
+                                    
+                                    <div style={{margin:'5px 0', border:'1.3px solid grey', display:'flex', alignItems:'center', padding:'5px'}} >
+                                        <div></div>
+                                        <div style={{padding:'10px', backgroundColor:'red', color:'white', cursor:'pointer'}} onClick={()=>[setconf(true), setconfID(item?._id)]}>DELETE</div>
+                                    </div>
                                 </div>
                             )                    
                         })
@@ -580,7 +625,12 @@ function TransactionHistory() {
                                     <div className='psyment_desk_history' style={{margin:'5px 0'}} >
                                         <p>Date : </p>
                                         <p style={{margin:'0 10px'}} >{timeString}, {`${day}-${month}-${year}`}</p>
-                                    </div>                       
+                                    </div> 
+                                    
+                                        <div style={{margin:'5px 0', border:'1.3px solid grey', display:'flex', alignItems:'center', padding:'5px'}} >
+                                            <div></div>
+                                            <div style={{padding:'10px', backgroundColor:'red', color:'white', cursor:'pointer'}} onClick={()=>[setconf(true), setconfID(item?._id)]}>DELETE</div>
+                                        </div>                      
                                 </div>
                             )                    
                         })
@@ -706,6 +756,13 @@ function TransactionHistory() {
                                             <p style={{margin:'0 10px'}} >{timeString}, {`${day}-${month}-${year}`}</p>
                                         </div>   
                                     }
+                                    {
+                                        item?.type !== 'lab' && item?.type !== 'scan' &&
+                                        <div style={{margin:'5px 0', border:'1.3px solid grey', display:'flex', alignItems:'center', padding:'5px'}} >
+                                            <div></div>
+                                            <div style={{padding:'10px', backgroundColor:'red', color:'white', cursor:'pointer'}} onClick={()=>[setconf(true), setconfID(item?._id)]}>DELETE</div>
+                                        </div> 
+                                    }
                                 </div>
                             )                    
                         })
@@ -791,6 +848,13 @@ function TransactionHistory() {
                                             <p style={{margin:'0 10px'}} >{timeString}, {`${day}-${month}-${year}`}</p>
                                         </div>  
                                     } 
+                                    {
+                                        getBill?.length > 0 &&
+                                        <div style={{margin:'5px 0', border:'1.3px solid grey', display:'flex', alignItems:'center', padding:'5px'}} >
+                                            <div></div>
+                                            <div style={{padding:'10px', backgroundColor:'red', color:'white', cursor:'pointer'}} onClick={()=>[setconf(true), setconfID(item?._id)]}>DELETE</div>
+                                        </div>
+                                    } 
                                 </div>
                             )                    
                         })
@@ -870,7 +934,13 @@ function TransactionHistory() {
                                     <div className='psyment_desk_history' style={{margin:'5px 0'}} >
                                         <p>Date : </p>
                                         <p style={{margin:'0 10px'}} >{timeString}, {`${day}-${month}-${year}`}</p>
-                                    </div>                            
+                                    </div>   
+
+                                    
+                                        <div style={{margin:'5px 0', border:'1.3px solid grey', display:'flex', alignItems:'center', padding:'5px'}} >
+                                            <div></div>
+                                            <div style={{padding:'10px', backgroundColor:'red', color:'white', cursor:'pointer'}} onClick={()=>[setconf(true), setconfID(item?._id)]}>DELETE</div>
+                                        </div>                         
                                 </div>
                             )                    
                         })
